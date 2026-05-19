@@ -1,0 +1,35 @@
+app = "rootchat"
+primary_region = "sin"
+
+[build]
+
+[env]
+  PORT    = "3000"
+  SSH_PORT = "2222"
+
+# HTTP + WebSocket (landing page + CLI connections)
+[[services]]
+  protocol      = "tcp"
+  internal_port = 3000
+
+  [[services.ports]]
+    handlers = ["http"]
+    port     = 80
+
+  [[services.ports]]
+    handlers = ["tls", "http"]
+    port     = 443
+
+  [services.concurrency]
+    type       = "connections"
+    hard_limit = 100
+
+# SSH gateway (friend's terminal connection)
+# Note: Fly reserves port 22 for its own SSH. Use 2222 externally.
+# SSH URL will be: ssh://ROOMCODE@rootchat.fly.dev:2222
+[[services]]
+  protocol      = "tcp"
+  internal_port = 2222
+
+  [[services.ports]]
+    port = 2222

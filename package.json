@@ -1,0 +1,10 @@
+{
+  "name": "rootchat",
+  "private": true,
+  "workspaces": ["server", "cli"],
+  "scripts": {
+    "dev:server": "npm run dev --workspace=server",
+    "create": "tsx cli/src/index.ts create",
+    "join": "tsx cli/src/index.ts join"
+  }
+}
