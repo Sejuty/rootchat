@@ -7,20 +7,23 @@ function send(ws: WebSocket, data: object) {
 }
 
 export function buildUrls(code: string) {
-  const host = process.env.ROOTCHAT_HOST || 'localhost';
-  const sshPort = process.env.SSH_PORT || '2222';
+  const sshHost = process.env.RAILWAY_TCP_PROXY_DOMAIN
+                || process.env.ROOTCHAT_HOST
+                || 'localhost';
+  const sshPort = process.env.RAILWAY_TCP_PROXY_PORT
+                || process.env.SSH_PORT
+                || '2222';
+  const httpHost = process.env.RAILWAY_PUBLIC_DOMAIN
+                 || process.env.ROOTCHAT_HOST
+                 || 'localhost';
   const httpPort = process.env.PORT || '3000';
-  const isLocal = host === 'localhost';
+  const isLocal  = httpHost === 'localhost';
 
-  const sshUrl = isLocal
-    ? `ssh://${code}@${host}:${sshPort}`
-    : `ssh://${code}@${host}`;
-  const sshCmd = isLocal
-    ? `ssh ${code}@${host} -p ${sshPort}`
-    : `ssh ${code}@${host}`;
-  const link = isLocal
-    ? `http://${host}:${httpPort}/room/${code}`
-    : `https://${host}/room/${code}`;
+  const sshUrl = `ssh://${code}@${sshHost}:${sshPort}`;
+  const sshCmd = `ssh ${code}@${sshHost} -p ${sshPort}`;
+  const link   = isLocal
+    ? `http://${httpHost}:${httpPort}/room/${code}`
+    : `https://${httpHost}/room/${code}`;
 
   return { sshUrl, sshCmd, link };
 }

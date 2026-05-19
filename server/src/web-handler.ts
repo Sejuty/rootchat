@@ -11,7 +11,7 @@ export function setupWebServer() {
     const code = req.params.code.toUpperCase();
     const room = getRoom(code);
 
-    const templatePath = path.join(process.cwd(), '..', 'web', 'index.html');
+    const templatePath = path.join(process.cwd(), 'web', 'index.html');
     let html = fs.readFileSync(templatePath, 'utf8');
 
     if (room && room.state === 'waiting') {
