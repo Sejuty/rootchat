@@ -167,7 +167,7 @@ async function runChatSession(
           stream.write(formatMsg(guestName, safe, Date.now()) + '\r\n');
           // Send to host
           if (hostWs.readyState === 1 /* OPEN */) {
-            hostWs.send(JSON.stringify({ type: 'MSG', content: safe }));
+            hostWs.send(JSON.stringify({ type: 'MSG', from: guestName, content: safe, ts: Date.now() }));
           }
         }
         stream.write(prompt);

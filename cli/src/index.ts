@@ -23,6 +23,7 @@ function getUsername(): Promise<string> {
 }
 
 async function create() {
+  process.stdout.write('\x1b]0;RootChat\x07'); // set terminal tab title
   console.log(BANNER);
 
   const username = await getUsername();
@@ -32,6 +33,11 @@ async function create() {
     ws.once('open', resolve);
     ws.once('error', reject);
   });
+
+  // Keep connection alive through Railway's 60s idle timeout
+  const heartbeat = setInterval(() => {
+    if (ws.readyState === WebSocket.OPEN) ws.ping();
+  }, 30_000);
 
   ws.send(JSON.stringify({ type: 'ROOM_CREATE', username }));
 
@@ -115,12 +121,14 @@ async function create() {
   });
 
   ws.on('close', () => {
+    clearInterval(heartbeat);
     console.log(`\n${GRY}[disconnected from server]${R}`);
     process.exit(0);
   });
 
   // Ctrl-C → clean close
   process.on('SIGINT', () => {
+    clearInterval(heartbeat);
     ws.send(JSON.stringify({ type: 'ROOM_CLOSE' }));
     ws.close();
     console.log('\n');
