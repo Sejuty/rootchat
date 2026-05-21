@@ -1,10 +1,16 @@
 {
   "name": "rootchat",
   "private": true,
-  "workspaces": ["server", "cli"],
+  "workspaces": [
+    "cli",
+    "worker"
+  ],
   "scripts": {
-    "dev:server": "npm run dev --workspace=server",
-    "create": "tsx cli/src/index.ts create",
-    "join": "tsx cli/src/index.ts join"
+    "create": "tsx --env-file=.env cli/src/index.ts create",
+    "worker:dev": "npm run dev --workspace=worker",
+    "worker:deploy": "npm run deploy --workspace=worker"
+  },
+  "optionalDependencies": {
+    "@esbuild/darwin-arm64": "^0.28.0"
   }
 }
